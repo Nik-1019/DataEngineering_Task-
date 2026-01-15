@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Task</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; min-height: 100vh; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid #e0e0e0; }
+        .header { background: #000; color: white; padding: 30px; text-align: center; }
+        .header h1 { font-size: 2em; }
+        .content { padding: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #000; font-weight: bold; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 16px; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #000; }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .btn { display: inline-block; padding: 12px 24px; background: #000; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        .btn:hover { background: #333; }
+        .btn-secondary { background: #888; }
+        .btn-secondary:hover { background: #999; }
+        .button-group { display: flex; gap: 10px; margin-top: 30px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Update Task</h1>
+        </div>
+        <div class="content">
+            <form method="POST">
+                <div class="form-group">
+                    <label for="title">Title *</label>
+                    <input type="text" id="title" name="title" value="{{ task.title }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description">{{ task.description }}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="due_date">Date</label>
+                    <input type="date" id="due_date" name="due_date" value="{% if task.due_date %}{{ task.due_date.split(' ')[0] }}{% endif %}">
+                </div>
+                
+                <div class="form-group">
+                    <label>Time</label>
+                    <div style="display: flex; gap: 10px;">
+                        {% set time_parts = task.due_date.split(' ')[1] if task.due_date and ' ' in task.due_date else '' %}
+                        {% set hour_24 = time_parts.split(':')[0]|int if time_parts else 0 %}
+                        {% set minute_val = time_parts.split(':')[1] if time_parts else '' %}
+                        {% set hour_12 = (hour_24 % 12) if (hour_24 % 12) != 0 else 12 %}
+                        {% set ampm_val = 'AM' if hour_24 < 12 else 'PM' %}
+                        <select name="hour" style="flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 16px;">
+                            <option value="">Hour</option>
+                            {% for h in range(1, 13) %}
+                            <option value="{{ h }}" {% if time_parts and h == hour_12 %}selected{% endif %}>{{ h }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="minute" style="flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 16px;">
+                            <option value="">Min</option>
+                            {% for m in range(0, 60) %}
+                            <option value="{{ '%02d'|format(m) }}" {% if minute_val == '%02d'|format(m) %}selected{% endif %}>{{ '%02d'|format(m) }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="ampm" style="flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 16px;">
+                            <option value="">--</option>
+                            <option value="AM" {% if time_parts and ampm_val == 'AM' %}selected{% endif %}>AM</option>
+                            <option value="PM" {% if time_parts and ampm_val == 'PM' %}selected{% endif %}>PM</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="priority">Priority *</label>
+                    <select id="priority" name="priority" required style="padding: 12px; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 16px; width: 100%;">
+                        <option value="Low" {% if task.priority == 'Low' %}selected{% endif %} style="background: #28a745; color: #fff;">Low</option>
+                        <option value="Medium" {% if task.priority == 'Medium' %}selected{% endif %} style="background: #ffc107; color: #000;">Medium</option>
+                        <option value="High" {% if task.priority == 'High' %}selected{% endif %} style="background: #dc3545; color: #fff;">High</option>
+                    </select>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn">Update Task</button>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
